@@ -16,6 +16,19 @@
         <FILE id="eff005" name="Ritardo.h" compile="0" resource="0" file="Source/Effetti/Ritardo.h"/>
         <FILE id="eff006" name="Riverbero.h" compile="0" resource="0" file="Source/Effetti/Riverbero.h"/>
       </GROUP>
+      <GROUP id="{5C1B7A52-6E0D-4C1A-9B57-2F0C4B1D7E03}" name="Interfaccia">
+        <FILE id="int001" name="DatiGrafici.h" compile="0" resource="0" file="Source/Interfaccia/DatiGrafici.h"/>
+        <FILE id="int002" name="Stile.h" compile="0" resource="0" file="Source/Interfaccia/Stile.h"/>
+        <FILE id="int003" name="PannelloEffetto.h" compile="0" resource="0" file="Source/Interfaccia/PannelloEffetto.h"/>
+        <FILE id="int004" name="PannelloGuadagnoIngresso.h" compile="0" resource="0" file="Source/Interfaccia/PannelloGuadagnoIngresso.h"/>
+        <FILE id="int005" name="PannelloEqualizzatore.h" compile="0" resource="0" file="Source/Interfaccia/PannelloEqualizzatore.h"/>
+        <FILE id="int006" name="PannelloCompressore.h" compile="0" resource="0" file="Source/Interfaccia/PannelloCompressore.h"/>
+        <FILE id="int007" name="PannelloSaturazione.h" compile="0" resource="0" file="Source/Interfaccia/PannelloSaturazione.h"/>
+        <FILE id="int008" name="PannelloRitardo.h" compile="0" resource="0" file="Source/Interfaccia/PannelloRitardo.h"/>
+        <FILE id="int009" name="PannelloRiverbero.h" compile="0" resource="0" file="Source/Interfaccia/PannelloRiverbero.h"/>
+      </GROUP>
+      <FILE id="edt001" name="PluginEditor.cpp" compile="1" resource="0" file="Source/PluginEditor.cpp"/>
+      <FILE id="edt002" name="PluginEditor.h" compile="0" resource="0" file="Source/PluginEditor.h"/>
       <FILE id="prc001" name="PluginProcessor.cpp" compile="1" resource="0"
             file="Source/PluginProcessor.cpp"/>
       <FILE id="prc002" name="PluginProcessor.h" compile="0" resource="0"

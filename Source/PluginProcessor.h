@@ -44,7 +44,12 @@ public:
     // Contiene tutte le manopole. Deve stare PRIMA degli effetti, che la usano alla creazione.
     juce::AudioProcessorValueTreeState parametri;
 
+    // Ricordato qui, cosi' riaprendo la finestra si ritrova lo stesso pannello
+    int pannelloAperto = 2;   // posizione nella catena: 0 = Input Gain ... 5 = Riverbero
+
 private:
+    friend class PluginDistorsioneAudioProcessorEditor;
+
     static juce::AudioProcessorValueTreeState::ParameterLayout creaParametri();
 
     GuadagnoIngresso guadagnoIngresso { parametri };

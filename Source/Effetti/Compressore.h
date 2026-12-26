@@ -1,5 +1,6 @@
 #pragma once
 #include <JuceHeader.h>
+#include "../Interfaccia/DatiGrafici.h"
 
 /*  COMPRESSIONE
     Riduce la dinamica: quando il segnale supera la soglia, il volume viene abbassato.
@@ -61,6 +62,8 @@ public:
 
         makeupDb.setTargetValue (acceso ? makeup->load() : 0.0f);
 
+        float livelloMassimo = -120.0f, riduzioneMassima = 0.0f;
+
         for (int n = 0; n < buffer.getNumSamples(); ++n)
         {
             // 1. Livello: il picco piu' alto fra i canali, in dB
@@ -81,20 +84,19 @@ public:
             const float guadagno = juce::Decibels::decibelsToGain (makeupDb.getNextValue() - riduzioneDb, -200.0f);
             for (int c = 0; c < numCanali; ++c)
                 buffer.setSample (c, n, buffer.getSample (c, n) * guadagno);
+
+            livelloMassimo   = juce::jmax (livelloMassimo, livelloDb);
+            riduzioneMassima = juce::jmax (riduzioneMassima, riduzioneDb);
         }
+
+        // Dati per l'interfaccia grafica
+        livelloIngresso.registra (livelloMassimo);
+        riduzioneAttuale.registra (riduzioneMassima);
     }
 
-private:
     static constexpr float ginocchioDb = 6.0f;   // larghezza della zona morbida intorno alla soglia
 
-    bool isAttivo() const { return attivo->load() > 0.5f; }
-
-    // Stessa legge della carica di un condensatore in un circuito RC: tau = R * C
-    float coefficiente (float millisecondi) const
-    {
-        return std::exp (-1.0f / (millisecondi * 0.001f * (float) frequenzaCampionamento));
-    }
-
+    // Curva del compressore, usata sia per l'audio sia per il grafico.
     // "eccesso" = di quanti dB il segnale supera la soglia (negativo se sta sotto)
     static float calcolaRiduzione (float eccesso, float pendenza)
     {
@@ -106,6 +108,19 @@ private:
 
         const float x = eccesso + ginocchioDb * 0.5f;
         return pendenza * x * x / (2.0f * ginocchioDb);
+    }
+
+    // Letti dall'interfaccia grafica
+    Misuratore livelloIngresso  { -120.0f };
+    Misuratore riduzioneAttuale { 0.0f };
+
+private:
+    bool isAttivo() const { return attivo->load() > 0.5f; }
+
+    // Stessa legge della carica di un condensatore in un circuito RC: tau = R * C
+    float coefficiente (float millisecondi) const
+    {
+        return std::exp (-1.0f / (millisecondi * 0.001f * (float) frequenzaCampionamento));
     }
 
     std::atomic<float>* attivo;

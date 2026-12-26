@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "PluginEditor.h"
 
 PluginDistorsioneAudioProcessor::PluginDistorsioneAudioProcessor()
     : AudioProcessor (BusesProperties()
@@ -62,10 +63,10 @@ void PluginDistorsioneAudioProcessor::processBlock (juce::AudioBuffer<float>& bu
     riverbero.processa (buffer);
 }
 
-// Interfaccia provvisoria: JUCE crea da solo un controllo per ogni parametro
+// Crea la finestra del plugin
 juce::AudioProcessorEditor* PluginDistorsioneAudioProcessor::createEditor()
 {
-    return new juce::GenericAudioProcessorEditor (*this);
+    return new PluginDistorsioneAudioProcessorEditor (*this);
 }
 
 // Salva e ricarica la posizione delle manopole insieme al progetto della DAW

@@ -1,5 +1,6 @@
 #pragma once
 #include <JuceHeader.h>
+#include "../Interfaccia/DatiGrafici.h"
 
 /*  SATURAZIONE
     Arrotonda i picchi con una curva a tangente iperbolica (tanh), come un circuito
@@ -76,22 +77,23 @@ public:
             const float m   = mixLiscio.getNextValue();
             const float out = uscitaLiscia.getNextValue();
 
-            // Compensazione: alzando il drive cambia il timbro piu' del volume
-            const float tanhB = std::tanh (b);
-            const float compensazione = 1.0f / (std::sqrt (d) * (1.0f - tanhB * tanhB));
-
             for (size_t c = 0; c < alto.getNumChannels(); ++c)
             {
                 const float pulito = alto.getSample ((int) c, (int) n);
-                const float curva  = (std::tanh (d * pulito + b) - tanhB) * compensazione;
+                const float curvo  = curva (pulito, d, b);
 
                 // L'asimmetria crea una componente continua: questo passa-alto a 10 Hz la elimina,
                 // come il condensatore di accoppiamento in un circuito
-                const float saturato = curva - ingressoDC[c] + coeffDC * uscitaDC[c];
-                ingressoDC[c] = curva;
+                const float saturato = curvo - ingressoDC[c] + coeffDC * uscitaDC[c];
+                ingressoDC[c] = curvo;
                 uscitaDC[c]   = saturato;
 
-                alto.setSample ((int) c, (int) n, (pulito + m * (saturato - pulito)) * out);
+                const float finale = (pulito + m * (saturato - pulito)) * out;
+                alto.setSample ((int) c, (int) n, finale);
+
+                // Dati per l'interfaccia grafica: canale sinistro, un campione ogni 4
+                if (c == 0 && n % 4 == 0)
+                    oscilloscopio.registra (pulito, finale);
             }
         }
 
@@ -103,6 +105,16 @@ public:
     {
         return oversampling != nullptr ? juce::roundToInt (oversampling->getLatencyInSamples()) : 0;
     }
+
+    // Curva di saturazione, usata sia per l'audio sia per il grafico.
+    // La compensazione fa si' che alzando il drive cambi il timbro piu' del volume.
+    static float curva (float x, float guadagno, float bias)
+    {
+        const float tanhB = std::tanh (bias);
+        return (std::tanh (guadagno * x + bias) - tanhB) / (std::sqrt (guadagno) * (1.0f - tanhB * tanhB));
+    }
+
+    Oscilloscopio oscilloscopio;   // letto dall'interfaccia grafica
 
 private:
     void aggiornaObiettivi()
