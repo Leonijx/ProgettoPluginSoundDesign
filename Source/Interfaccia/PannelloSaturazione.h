@@ -102,7 +102,8 @@ private:
         for (size_t i = 0; i < prima.size(); ++i)
             massimo = juce::jmax (massimo, std::abs (prima[i]), std::abs (dopo[i]));
 
-        scala += 0.3f * (massimo - scala);
+        // Si allarga subito, cosi' l'onda non esce mai dal riquadro, e si stringe con calma
+        scala = massimo > scala ? massimo : scala + 0.1f * (massimo - scala);
 
         juce::Graphics::ScopedSaveState salva (g);
         g.reduceClipRegion (area.toNearestInt());
